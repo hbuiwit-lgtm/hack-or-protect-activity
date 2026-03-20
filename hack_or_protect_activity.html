@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hack or Protect? – Partner Activity</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d14;
+    --surface: #14141f;
+    --card: #1a1a2e;
+    --border: #2a2a45;
+    --hack: #ff3c5c;
+    --protect: #00e5a0;
+    --warn: #ffb800;
+    --blue: #4d9fff;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(255,60,92,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 100%, rgba(0,229,160,0.10) 0%, transparent 50%);
+  }
+
+  /* ── Header ── */
+  .page-header {
+    max-width: 860px;
+    margin: 0 auto 40px;
+    text-align: center;
+  }
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .eyebrow span {
+    color: var(--protect);
+    animation: blink 1.4s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(34px, 7vw, 66px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -1px;
+    margin-bottom: 18px;
+  }
+  h1 .hack-word { color: var(--hack); }
+  h1 .protect-word { color: var(--protect); }
+
+  .tagline {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+
+  .timeline-strip {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--surface);
+  }
+  .tl-item {
+    flex: 1;
+    padding: 10px 18px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .tl-item.d1 { background: rgba(255,60,92,0.15); color: var(--hack); border-right: 1px solid var(--border); }
+  .tl-item.d2 { background: rgba(0,229,160,0.12); color: var(--protect); }
+
+  /* ── Tab Nav ── */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    max-width: 860px;
+    margin: 0 auto 24px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.02em;
+  }
+  .tab-btn:hover { border-color: var(--blue); color: var(--text); }
+  .tab-btn.active { background: var(--blue); border-color: var(--blue); color: #000; }
+
+  /* ── Panel ── */
+  .panel { display: none; max-width: 860px; margin: 0 auto; }
+  .panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    margin-bottom: 20px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .card-icon.red { background: rgba(255,60,92,0.18); }
+  .card-icon.green { background: rgba(0,229,160,0.15); }
+  .card-icon.yellow { background: rgba(255,184,0,0.15); }
+  .card-icon.blue { background: rgba(77,159,255,0.15); }
+  .card-icon.purple { background: rgba(167,100,255,0.15); }
+
+  .card-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
+  .card-sub { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  /* ── Schedule blocks ── */
+  .schedule-block {
+    border-left: 3px solid;
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.03);
+  }
+  .schedule-block.red { border-color: var(--hack); }
+  .schedule-block.green { border-color: var(--protect); }
+  .schedule-block.yellow { border-color: var(--warn); }
+  .schedule-block.blue { border-color: var(--blue); }
+
+  .time-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.08em;
+  }
+  .block-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .block-desc { font-size: 13px; color: #a0a0c0; line-height: 1.5; }
+
+  /* ── Account Cards (Hack or Protect?) ── */
+  .account-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 560px) { .account-grid { grid-template-columns: 1fr; } }
+
+  .account-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .account-card:hover { border-color: var(--blue); }
+
+  .acc-top {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .acc-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .acc-platform {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .acc-username {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .acc-body { padding: 12px 16px; }
+  .acc-field { margin-bottom: 10px; }
+  .acc-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 3px;
+  }
+  .acc-value {
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.05);
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    word-break: break-all;
+  }
+
+  .verdict-buttons {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .v-btn {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: transparent;
+    text-align: center;
+  }
+  .v-btn.hack { border-color: var(--hack); color: var(--hack); }
+  .v-btn.protect { border-color: var(--protect); color: var(--protect); }
+  .v-btn.hack:hover, .v-btn.hack.selected { background: var(--hack); color: #000; }
+  .v-btn.protect:hover, .v-btn.protect.selected { background: var(--protect); color: #000; }
+
+  .acc-notes {
+    width: 100%;
+    padding: 8px 16px 12px;
+    background: transparent;
+    border: none;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    resize: none;
+    min-height: 58px;
+    outline: none;
+  }
+  .acc-notes::placeholder { color: var(--muted); }
+
+  /* Danger badges */
+  .danger-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 99px;
+    margin: 2px;
+    letter-spacing: 0.05em;
+  }
+  .danger-badge.red { background: rgba(255,60,92,0.2); color: var(--hack); border: 1px solid rgba(255,60,92,0.4); }
+  .danger-badge.yellow { background: rgba(255,184,0,0.15); color: var(--warn); border: 1px solid rgba(255,184,0,0.35); }
+  .danger-badge.green { background: rgba(0,229,160,0.12); color: var(--protect); border: 1px solid rgba(0,229,160,0.3); }
+
+  /* ── Rules Reference ── */
+  .rule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 560px) { .rule-grid { grid-template-columns: 1fr; } }
+
+  .rule-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .rule-box.hack-box { border-color: rgba(255,60,92,0.4); }
+  .rule-box.protect-box { border-color: rgba(0,229,160,0.3); }
+
+  .rule-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: #b0b0d0;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .rule-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .rule-dot.red { background: var(--hack); }
+  .rule-dot.green { background: var(--protect); }
+
+  /* ── Password Strength Meter ── */
+  .pw-tester {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pw-tester h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .pw-input-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .pw-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.18s;
+  }
+  .pw-input:focus { border-color: var(--blue); }
+  .pw-check-btn {
+    padding: 10px 20px;
+    background: var(--blue);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .pw-check-btn:hover { opacity: 0.85; }
+  .strength-bar-wrap {
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .strength-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease, background 0.4s ease;
+    width: 0%;
+  }
+  .strength-label { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .pw-criteria { display: flex; flex-wrap: wrap; gap: 8px; }
+  .criterion {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .criterion.met { border-color: var(--protect); color: var(--protect); background: rgba(0,229,160,0.1); }
+  .criterion.fail { border-color: rgba(255,60,92,0.4); color: var(--hack); }
+
+  /* ── Username Generator ── */
+  .username-builder {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .builder-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .builder-input {
+    flex: 1;
+    min-width: 160px;
+    padding: 9px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+  .builder-input:focus { border-color: var(--blue); }
+  .gen-btn {
+    padding: 9px 18px;
+    background: var(--protect);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+    cursor: pointer;
+  }
+  .username-output {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 40px;
+    margin-top: 4px;
+  }
+  .u-suggestion {
+    padding: 7px 14px;
+    background: rgba(77,159,255,0.12);
+    border: 1px solid rgba(77,159,255,0.35);
+    border-radius: 99px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--blue);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .u-suggestion:hover { background: var(--blue); color: #000; }
+  .u-safety { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* ── Poster Builder ── */
+  .poster-preview {
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .poster-inner {
+    background: linear-gradient(135deg, #0a0a18 0%, #12122a 50%, #0a0a18 100%);
+    padding: 32px;
+    text-align: center;
+    min-height: 420px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 80%, rgba(255,60,92,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 20%, rgba(0,229,160,0.12) 0%, transparent 40%);
+    pointer-events: none;
+  }
+  .poster-title-display {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(20px, 4vw, 32px);
+    font-weight: 900;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .poster-team-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .poster-rules-display {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    text-align: left;
+    position: relative;
+  }
+  @media (max-width: 500px) { .poster-rules-display { grid-template-columns: 1fr; } }
+
+  .poster-rule-block {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .poster-rule-block h5 {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .poster-rule-block ul { list-style: none; padding: 0; }
+  .poster-rule-block ul li {
+    font-size: 12px;
+    color: #b0b0d0;
+    margin-bottom: 5px;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .poster-rule-block ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    font-size: 10px;
+  }
+
+  .poster-example-area {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    text-align: left;
+    position: relative;
+  }
+  .poster-example-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .poster-example-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .poster-example-row span { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+  /* Poster controls */
+  .poster-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 540px) { .poster-controls { grid-template-columns: 1fr; } }
+  .ctrl-group label {
+    display: block;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .ctrl-group input, .ctrl-group textarea {
+    width: 100%;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    resize: vertical;
+  }
+  .ctrl-group input:focus, .ctrl-group textarea:focus { border-color: var(--blue); }
+
+  /* ── Student Info ── */
+  .student-info-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 540px) { .student-info-bar { grid-template-columns: 1fr; } }
+  .si-group label {
+    display: block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+  }
+  .si-group input {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+
+  /* ── Section labels ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Score counter */
+  .score-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .score-label { font-size: 13px; font-weight: 600; color: var(--muted); flex: 1; }
+  .score-stat {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 99px;
+    border: 1px solid;
+  }
+  .score-stat.h { border-color: rgba(255,60,92,0.5); color: var(--hack); background: rgba(255,60,92,0.1); }
+  .score-stat.p { border-color: rgba(0,229,160,0.4); color: var(--protect); background: rgba(0,229,160,0.08); }
+
+  /* Print */
+  .print-btn {
+    display: block;
+    margin: 32px auto 0;
+    padding: 14px 40px;
+    background: transparent;
+    border: 1px solid var(--protect);
+    border-radius: 99px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--protect);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.18s;
+  }
+  .print-btn:hover { background: var(--protect); color: #000; }
+  @media print {
+    body { background: white; color: black; padding: 10px; }
+    .tabs, .tab-btn, .print-btn { display: none; }
+    .panel { display: block !important; }
+    .card, .account-card { border: 1px solid #ccc; }
+  }
+
+  /* ── Reflection area ── */
+  .reflect-field {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.18s;
+    margin-bottom: 14px;
+  }
+  .reflect-field:focus { border-color: var(--blue); }
+
+  .q-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .q-hint { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-style: italic; }
+
+  /* Rubric table */
+  .rubric-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rubric-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .rubric-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: #b0b0d0;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .rubric-table tr:last-child td { border-bottom: none; }
+  .rubric-table td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .pts { font-family: 'DM Mono', monospace; color: var(--warn); font-weight: 700; }
+
+  /* Teacher score area */
+  .teacher-score {
+    background: rgba(255,184,0,0.06);
+    border: 1px solid rgba(255,184,0,0.25);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  .ts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 500px) { .ts-grid { grid-template-columns: 1fr 1fr; } }
+  .ts-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .ts-box .ts-label { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .ts-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    color: var(--warn);
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    padding: 2px 0;
+  }
+  .ts-comment { }
+  .ts-comment label { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 6px; }
+  .ts-comment textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 10px 12px;
+    resize: vertical;
+    min-height: 60px;
+    outline: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="eyebrow">7th Grade Technology · Days 6–7 · Partner Activity <span>█</span></div>
+  <h1><span class="hack-word">HACK</span><br>OR<br><span class="protect-word">PROTECT?</span></h1>
+  <p class="tagline">Analyze real-looking accounts, spot the danger, fix the flaws, and build a safety guide your class can actually use.</p>
+  <div class="timeline-strip">
+    <div class="tl-item d1">DAY 1 — Analyze &amp; Fix</div>
+    <div class="tl-item d2">DAY 2 — Build &amp; Present</div>
+  </div>
+</div>
+
+<!-- Tab Nav -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('overview')">📋 Overview</button>
+  <button class="tab-btn" onclick="switchTab('day1')">🔴 Day 1 — Hack or Protect?</button>
+  <button class="tab-btn" onclick="switchTab('tools')">🛠️ Practice Tools</button>
+  <button class="tab-btn" onclick="switchTab('poster')">🎨 Poster Builder</button>
+  <button class="tab-btn" onclick="switchTab('rubric')">📊 Rubric</button>
+</div>
+
+<!-- ════════════════════════════════ OVERVIEW ════════════════════════════════ -->
+<div class="panel active" id="panel-overview">
+
+  <div class="student-info-bar">
+    <div class="si-group"><label>Partner 1 Name</label><input type="text" placeholder="First Last"></div>
+    <div class="si-group"><label>Partner 2 Name</label><input type="text" placeholder="First Last"></div>
+    <div class="si-group"><label>Period / Date</label><input type="text" placeholder="e.g. Period 3 · 9/15"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon blue">🎯</div>
+      <div><div class="card-title">Your Mission</div><div class="card-sub">What you're doing and why it matters</div></div>
+    </div>
+    <p style="font-size:14px;color:#b0b0d0;line-height:1.7;margin-bottom:14px">
+      Every account you create online leaves a mark. A bad username or weak password can put you — and your information — at risk. In this activity, you and your partner will be given a set of <strong style="color:var(--hack)">badly designed fake accounts</strong> and your job is to figure out what's wrong, fix them, and then create a <strong style="color:var(--protect)">Safety Poster</strong> that teaches the rest of the class the rules you discovered.
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <span class="danger-badge green">✅ Safe usernames</span>
+      <span class="danger-badge green">✅ Strong passwords</span>
+      <span class="danger-badge green">✅ Privacy awareness</span>
+      <span class="danger-badge red">🚫 Personal info in usernames</span>
+      <span class="danger-badge red">🚫 Weak/guessable passwords</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon yellow">📅</div>
+      <div><div class="card-title">Activity Schedule</div><div class="card-sub">How the 1.5 days are structured</div></div>
+    </div>
+
+    <div class="section-label">Day 1 — Full Class Period</div>
+    <div class="schedule-block red">
+      <div class="time-label">0:00 – 0:10 · Whole Class</div>
+      <div class="block-title">🔴 Launch: What Could Go Wrong?</div>
+      <div class="block-desc">Teacher shows 1–2 example "bad" accounts on the board. Class brainstorms: what info could a stranger figure out? Introduce the Hack or Protect? concept.</div>
+    </div>
+    <div class="schedule-block yellow">
+      <div class="time-label">0:10 – 0:30 · Partner Work</div>
+      <div class="block-title">🔍 Analyze the Broken Accounts</div>
+      <div class="block-desc">Partners work through the 8 fake accounts on the Day 1 tab. For each one: decide Hack or Protect, list what's wrong, and write a fixed version.</div>
+    </div>
+    <div class="schedule-block green">
+      <div class="time-label">0:30 – 0:45 · Partner Work</div>
+      <div class="block-title">✏️ Write Your Safety Rules</div>
+      <div class="block-desc">Based on patterns you noticed across the accounts, write your team's top username rules and password rules. These will go on your poster.</div>
+    </div>
+    <div class="schedule-block blue">
+      <div class="time-label">0:45 – 0:50 · Wrap-Up</div>
+      <div class="block-title">💬 Quick Share-Out</div>
+      <div class="block-desc">Each pair shares their most interesting "broken" account find. What surprised you most?</div>
+    </div>
+
+    <div class="section-label" style="margin-top:16px">Day 2 — Half Class Period</div>
+    <div class="schedule-block yellow">
+      <div class="time-label">0:00 – 0:20 · Partner Work</div>
+      <div class="block-title">🎨 Build Your Safety Poster</div>
+      <div class="block-desc">Use the Poster Builder tab to design your team's digital safety guide. Include your rules, a "before and after" example, and your team's verdict on what matters most.</div>
+    </div>
+    <div class="schedule-block green">
+      <div class="time-label">0:20 – 0:35 · Presentations</div>
+      <div class="block-title">📢 Gallery Walk or Quick Pitches</div>
+      <div class="block-desc">Teams present their poster for 90 seconds: here's what we found, here are our top rules, here's our best "fixed" account example.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon green">💡</div>
+      <div><div class="card-title">Key Vocabulary</div><div class="card-sub">Know these before you start</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+        <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px">Username</div>
+        <div style="font-size:12px;color:#a0a0c0;line-height:1.5">The public name you use on an online platform. Anyone can usually see it.</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+        <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px">Password</div>
+        <div style="font-size:12px;color:#a0a0c0;line-height:1.5">A private key to your account. Never share it — not even with friends.</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+        <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px">Digital Footprint</div>
+        <div style="font-size:12px;color:#a0a0c0;line-height:1.5">All the information you leave behind when you use the internet.</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+        <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:4px">Brute Force Attack</div>
+        <div style="font-size:12px;color:#a0a0c0;line-height:1.5">When someone tries thousands of passwords automatically until they get in.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ DAY 1 ════════════════════════════════ -->
+<div class="panel" id="panel-day1">
+
+  <div class="score-row">
+    <span class="score-label">Your running tally — click HACK or PROTECT on each account below ↓</span>
+    <span class="score-stat h">🔴 HACK: <span id="hack-count">0</span></span>
+    <span class="score-stat p">🟢 PROTECT: <span id="protect-count">0</span></span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon red">🔎</div>
+      <div><div class="card-title">Analyze These Accounts</div><div class="card-sub">For each one: vote HACK or PROTECT, list the problems, then write a fixed version.</div></div>
+    </div>
+
+    <div style="margin-bottom:14px;padding:12px 14px;background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);border-radius:8px;font-size:13px;color:#c0a030">
+      ⚠️ <strong>Important:</strong> These are fictional accounts with made-up information created for this activity. Never share or look up real personal information.
+    </div>
+
+    <div class="account-grid" id="account-grid">
+      <!-- Accounts injected by JS -->
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon yellow">📝</div>
+      <div><div class="card-title">Part 2 — Write Your Rules</div><div class="card-sub">Based on what you found above, complete these questions together.</div></div>
+    </div>
+
+    <div class="q-label">1. What are the TOP 3 things a username should NEVER include? Explain why for each.</div>
+    <div class="q-hint">Think about the accounts above — what info made them dangerous?</div>
+    <textarea class="reflect-field" placeholder="1. It should never include... because...&#10;2. It should never include... because...&#10;3. It should never include... because..."></textarea>
+
+    <div class="q-label">2. List your team's 4 rules for creating a strong password.</div>
+    <div class="q-hint">Think about length, character types, and what to avoid.</div>
+    <textarea class="reflect-field" placeholder="Rule 1:&#10;Rule 2:&#10;Rule 3:&#10;Rule 4:"></textarea>
+
+    <div class="q-label">3. Which account from above was the MOST dangerous? Why?</div>
+    <textarea class="reflect-field" style="min-height:60px" placeholder="Account # ___ was the most dangerous because..."></textarea>
+
+    <div class="q-label">4. Which account was actually close to safe (if any)? What made it better than the others?</div>
+    <textarea class="reflect-field" style="min-height:60px" placeholder="Account # ___ was closest to safe because..."></textarea>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════ TOOLS ════════════════════════════════ -->
+<div class="panel" id="panel-tools">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon blue">🔑</div>
+      <div><div class="card-title">Quick Reference: Rules That Matter</div><div class="card-sub">Use these as you analyze accounts and build your poster</div></div>
+    </div>
+    <div class="rule-grid">
+      <div class="rule-box hack-box">
+        <h4 style="color:var(--hack)">🔴 UNSAFE Username Signs</h4>
+        <div class="rule-item"><div class="rule-dot red"></div>Contains your real first or last name</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Includes your birth year or full birthday</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Has your school, city, or neighborhood</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Uses your pet's or sibling's name</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Is identical across all your platforms</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Reveals your age (e.g. "Jake_13")</div>
+      </div>
+      <div class="rule-box protect-box">
+        <h4 style="color:var(--protect)">🟢 SAFE Username Strategies</h4>
+        <div class="rule-item"><div class="rule-dot green"></div>Use a made-up word, nickname, or combo</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Mix a hobby or interest with random numbers</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Nothing that links to your real identity</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Avoid using the same username everywhere</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Keep it appropriate — future you will see it</div>
+      </div>
+      <div class="rule-box hack-box">
+        <h4 style="color:var(--hack)">🔴 WEAK Password Signs</h4>
+        <div class="rule-item"><div class="rule-dot red"></div>Less than 10 characters long</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Only lowercase letters</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Uses your name, pet, or birthday</div>
+        <div class="rule-item"><div class="rule-dot red"></div>"password", "1234", "qwerty"</div>
+        <div class="rule-item"><div class="rule-dot red"></div>Same password used on multiple sites</div>
+        <div class="rule-item"><div class="rule-dot red"></div>A single real word from the dictionary</div>
+      </div>
+      <div class="rule-box protect-box">
+        <h4 style="color:var(--protect)">🟢 STRONG Password Strategies</h4>
+        <div class="rule-item"><div class="rule-dot green"></div>12+ characters minimum</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Mix uppercase, lowercase, numbers, symbols</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Use a passphrase: "Tacos&Rain!Fall77"</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Never share it — not even with friends</div>
+        <div class="rule-item"><div class="rule-dot green"></div>Different password for every account</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pw-tester">
+    <h3>🔐 Password Strength Tester — Try your fixed passwords here</h3>
+    <div class="pw-input-row">
+      <input class="pw-input" id="pw-input" type="text" placeholder="Type a password to test it..." oninput="checkPassword()">
+    </div>
+    <div class="strength-bar-wrap"><div class="strength-bar" id="strength-bar"></div></div>
+    <div class="strength-label" id="strength-label" style="color:var(--muted)">Enter a password above</div>
+    <div class="pw-criteria">
+      <span class="criterion" id="c-len">12+ characters</span>
+      <span class="criterion" id="c-upper">Uppercase letter</span>
+      <span class="criterion" id="c-lower">Lowercase letter</span>
+      <span class="criterion" id="c-num">Number</span>
+      <span class="criterion" id="c-sym">Symbol (!@#$...)</span>
+      <span class="criterion" id="c-noname">No common words</span>
+    </div>
+  </div>
+
+  <div class="username-builder">
+    <h3 style="font-size:15px;font-weight:700;margin-bottom:6px">🎲 Safe Username Generator — Practice creating safe usernames</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Enter a hobby or interest (not your name!) and we'll generate some safe username ideas.</p>
+    <div class="builder-row">
+      <input class="builder-input" id="hobby-input" placeholder="Enter a hobby or interest (e.g. soccer, drawing, music)">
+      <button class="gen-btn" onclick="generateUsernames()">Generate →</button>
+    </div>
+    <div class="username-output" id="username-output"></div>
+    <div class="u-safety" id="u-safety"></div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════ POSTER ════════════════════════════════ -->
+<div class="panel" id="panel-poster">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon purple">🎨</div>
+      <div><div class="card-title">Build Your Safety Poster</div><div class="card-sub">Fill in the fields below — your poster updates live as you type</div></div>
+    </div>
+
+    <div class="poster-controls">
+      <div class="ctrl-group">
+        <label>Poster Title (make it catchy!)</label>
+        <input type="text" id="p-title" value="The Digital Safety Code" oninput="updatePoster()">
+      </div>
+      <div class="ctrl-group">
+        <label>Team Name / Partners</label>
+        <input type="text" id="p-team" value="" placeholder="e.g. Team Pixel" oninput="updatePoster()">
+      </div>
+      <div class="ctrl-group">
+        <label>Your Top 3 Username Rules</label>
+        <textarea id="p-u-rules" rows="3" placeholder="Rule 1: Never use your real name&#10;Rule 2: ..." oninput="updatePoster()"></textarea>
+      </div>
+      <div class="ctrl-group">
+        <label>Your Top 3 Password Rules</label>
+        <textarea id="p-pw-rules" rows="3" placeholder="Rule 1: Use 12+ characters&#10;Rule 2: ..." oninput="updatePoster()"></textarea>
+      </div>
+      <div class="ctrl-group">
+        <label>Dangerous Username Example (from Day 1)</label>
+        <input type="text" id="p-bad-u" placeholder="e.g. JessSmith_2012_WMS" oninput="updatePoster()">
+      </div>
+      <div class="ctrl-group">
+        <label>Your Fixed Safe Username</label>
+        <input type="text" id="p-good-u" placeholder="e.g. CosmicStar_Gamer447" oninput="updatePoster()">
+      </div>
+      <div class="ctrl-group">
+        <label>Weak Password Example (no real passwords!)</label>
+        <input type="text" id="p-bad-pw" placeholder="e.g. jessica2012" oninput="updatePoster()">
+      </div>
+      <div class="ctrl-group">
+        <label>Strong Password Strategy you'd recommend</label>
+        <input type="text" id="p-good-pw" placeholder='e.g. Use a passphrase: "Tacos&Rain!Fall77"' oninput="updatePoster()">
+      </div>
+      <div class="ctrl-group" style="grid-column:1/-1">
+        <label>Your Team's #1 Safety Tip (the thing people MOST need to know)</label>
+        <input type="text" id="p-tip" placeholder="Your most important advice..." oninput="updatePoster()">
+      </div>
+    </div>
+
+    <div class="poster-preview">
+      <div class="poster-inner" id="poster-preview-inner">
+        <div class="poster-title-display" id="poster-title-display">The Digital Safety Code</div>
+        <div class="poster-team-display" id="poster-team-display">Your Team Name Here</div>
+
+        <div class="poster-rules-display">
+          <div class="poster-rule-block">
+            <h5 style="color:var(--hack)">🔴 Username Rules</h5>
+            <ul id="poster-u-rules-display"><li>Fill in your username rules →</li></ul>
+          </div>
+          <div class="poster-rule-block">
+            <h5 style="color:var(--protect)">🟢 Password Rules</h5>
+            <ul id="poster-pw-rules-display"><li>Fill in your password rules →</li></ul>
+          </div>
+        </div>
+
+        <div class="poster-example-area">
+          <div class="poster-example-label">Before → After: Our Best Fix</div>
+          <div class="poster-example-row">
+            <span style="color:var(--muted)">Username:</span>
+            <span id="pe-bad-u" style="color:var(--hack)">dangerous_username</span>
+            <span style="color:var(--muted)">→</span>
+            <span id="pe-good-u" style="color:var(--protect)">safe_username</span>
+          </div>
+          <div class="poster-example-row">
+            <span style="color:var(--muted)">Password:</span>
+            <span id="pe-bad-pw" style="color:var(--hack)">weakpassword</span>
+            <span style="color:var(--muted)">→</span>
+            <span id="pe-good-pw" style="color:var(--protect)">Strong Strategy</span>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:12px 16px;background:rgba(255,184,0,0.1);border:1px solid rgba(255,184,0,0.3);border-radius:8px;position:relative">
+          <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--warn);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">⭐ Our #1 Tip</div>
+          <div id="poster-tip-display" style="font-size:13px;color:#e0d080;font-weight:600">Fill in your top safety tip above...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-label" style="margin-top:4px">Poster Reflection — answer both questions</div>
+    <div class="q-hint">Why did you choose these rules? What's the most important thing you want classmates to remember?</div>
+    <textarea class="reflect-field" placeholder="We chose these rules because...&#10;The one thing we most want people to remember is..."></textarea>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════ RUBRIC ════════════════════════════════ -->
+<div class="panel" id="panel-rubric">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon yellow">📊</div>
+      <div><div class="card-title">Grading Rubric</div><div class="card-sub">100 points total — here's how you'll be scored</div></div>
+    </div>
+
+    <table class="rubric-table">
+      <tr>
+        <th>Category</th>
+        <th>Full Credit</th>
+        <th>Partial Credit</th>
+        <th>Points</th>
+      </tr>
+      <tr>
+        <td>Account Analysis<br><span style="font-size:11px;color:var(--muted);font-weight:400">Day 1 — 8 accounts</span></td>
+        <td>All 8 accounts correctly labeled HACK/PROTECT with clear reasoning. Problems identified specifically.</td>
+        <td>Most accounts labeled correctly; reasoning is present but vague for some.</td>
+        <td class="pts">/30</td>
+      </tr>
+      <tr>
+        <td>Fixed Accounts<br><span style="font-size:11px;color:var(--muted);font-weight:400">Username + Password rewrites</span></td>
+        <td>All fixes apply safe username and password rules correctly. No personal info remains. Passwords are strong.</td>
+        <td>Most fixes are improved, but some still contain unsafe elements or missing criteria.</td>
+        <td class="pts">/20</td>
+      </tr>
+      <tr>
+        <td>Written Rules<br><span style="font-size:11px;color:var(--muted);font-weight:400">Part 2 questions</span></td>
+        <td>Rules are specific, accurate, and explained with reasoning. Answers reference examples from the activity.</td>
+        <td>Rules listed but vague or missing explanations. Limited connection to the accounts.</td>
+        <td class="pts">/20</td>
+      </tr>
+      <tr>
+        <td>Safety Poster<br><span style="font-size:11px;color:var(--muted);font-weight:400">Day 2 deliverable</span></td>
+        <td>Poster is complete with team rules, before/after example, and tip. Visually clear and easy to read.</td>
+        <td>Poster is mostly complete but missing one or more components, or information is unclear.</td>
+        <td class="pts">/20</td>
+      </tr>
+      <tr>
+        <td>Presentation<br><span style="font-size:11px;color:var(--muted);font-weight:400">Gallery walk / pitch</span></td>
+        <td>Both partners contribute. Clearly explain their top rules and their best "fixed" account example.</td>
+        <td>One partner does most of the talking, or explanation lacks specific examples.</td>
+        <td class="pts">/10</td>
+      </tr>
+    </table>
+
+    <div class="teacher-score">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--warn);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px">📝 Teacher Use Only</div>
+      <div class="ts-grid">
+        <div class="ts-box"><div class="ts-label">Analysis /30</div><input type="text" placeholder="—"></div>
+        <div class="ts-box"><div class="ts-label">Fixes /20</div><input type="text" placeholder="—"></div>
+        <div class="ts-box"><div class="ts-label">Rules /20</div><input type="text" placeholder="—"></div>
+        <div class="ts-box"><div class="ts-label">Poster /20</div><input type="text" placeholder="—"></div>
+        <div class="ts-box"><div class="ts-label">Presentation /10</div><input type="text" placeholder="—"></div>
+        <div class="ts-box"><div class="ts-label">Total /100</div><input type="text" placeholder="—"></div>
+        <div class="ts-box"><div class="ts-label">Grade</div><input type="text" placeholder="—"></div>
+      </div>
+      <div class="ts-comment">
+        <label>Teacher Comments</label>
+        <textarea placeholder="Feedback for the team..."></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+<script>
+// ── Accounts Data ──
+const accounts = [
+  {
+    id: 1,
+    platform: "Gaming Platform",
+    avatar: "🎮",
+    username: "MikeJohnson_2012",
+    password: "mike2012",
+    bio: "7th grader at Westview MS | Lives in Oakdale",
+    problems: ["real first + last name", "birth year in username", "school and city in bio"],
+    verdict: "hack",
+    difficulty: "Easy"
+  },
+  {
+    id: 2,
+    platform: "Photo App",
+    avatar: "📸",
+    username: "StarGazer_Comet42",
+    password: "Tr0pical!Rain_88x",
+    bio: "Photography enthusiast | Nature lover",
+    problems: [],
+    verdict: "protect",
+    difficulty: "Easy"
+  },
+  {
+    id: 3,
+    platform: "Music App",
+    avatar: "🎵",
+    username: "emma_westfield_ma",
+    password: "Sunshine123!",
+    bio: "Love pop & K-pop | Westfield, MA",
+    problems: ["first name", "town name in username", "location in bio", "password too simple (common word + numbers)"],
+    verdict: "hack",
+    difficulty: "Medium"
+  },
+  {
+    id: 4,
+    platform: "Video Platform",
+    avatar: "🎬",
+    username: "CoastalDrift_7x4",
+    password: "password",
+    bio: "Making videos | Contact me for collabs",
+    problems: ["password is literally 'password'"],
+    verdict: "hack",
+    difficulty: "Easy"
+  },
+  {
+    id: 5,
+    platform: "Forum / Community",
+    avatar: "💬",
+    username: "NeonFoxStudios",
+    password: "V!olet#Dusk92mQ",
+    bio: "Digital artist | Fan of retro games",
+    problems: [],
+    verdict: "protect",
+    difficulty: "Medium"
+  },
+  {
+    id: 6,
+    platform: "Sports App",
+    avatar: "⚽",
+    username: "Tyler_14_LVMS",
+    password: "Tyler14!",
+    bio: "Soccer player #14 | Lake View Middle School",
+    problems: ["real name in username", "jersey number (identifiable)", "school abbreviation in username", "password is just their name + number", "school name in bio"],
+    verdict: "hack",
+    difficulty: "Medium"
+  },
+  {
+    id: 7,
+    platform: "Art Platform",
+    avatar: "🎨",
+    username: "CrimsonBrushwork",
+    password: "qwerty",
+    bio: "Watercolor & ink | Open commissions",
+    problems: ["'qwerty' is one of the most common passwords ever"],
+    verdict: "hack",
+    difficulty: "Tricky"
+  },
+  {
+    id: 8,
+    platform: "Coding Community",
+    avatar: "💻",
+    username: "ByteWizard_99z",
+    password: "Jup!ter#Cr4ter_Zx",
+    bio: "Learning Python | Building small games",
+    problems: [],
+    verdict: "protect",
+    difficulty: "Tricky"
+  }
+];
+
+const diffColors = { Easy: "#4d9fff", Medium: "#ffb800", Tricky: "#a764ff" };
+let hackCount = 0, protectCount = 0;
+
+function renderAccounts() {
+  const grid = document.getElementById('account-grid');
+  grid.innerHTML = accounts.map(acc => `
+    <div class="account-card" id="acc-card-${acc.id}">
+      <div class="acc-top">
+        <div class="acc-avatar">${acc.avatar}</div>
+        <div style="flex:1">
+          <div class="acc-platform">${acc.platform} · <span style="color:${diffColors[acc.difficulty]}">${acc.difficulty}</span></div>
+          <div class="acc-username">@${acc.username}</div>
+        </div>
+        <span class="danger-badge" style="background:rgba(77,159,255,0.1);color:var(--blue);border-color:rgba(77,159,255,0.3)">#${acc.id}</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-field">
+          <div class="acc-label">Password</div>
+          <div class="acc-value">${acc.password}</div>
+        </div>
+        <div class="acc-field">
+          <div class="acc-label">Profile Bio</div>
+          <div class="acc-value" style="font-family:'DM Sans',sans-serif;font-size:12px">${acc.bio}</div>
+        </div>
+      </div>
+      <div class="verdict-buttons">
+        <button class="v-btn hack" id="hack-btn-${acc.id}" onclick="vote(${acc.id},'hack')">🔴 HACK IT</button>
+        <button class="v-btn protect" id="protect-btn-${acc.id}" onclick="vote(${acc.id},'protect')">🟢 PROTECT</button>
+      </div>
+      <div id="feedback-${acc.id}" style="display:none;padding:10px 16px;font-size:12px;line-height:1.5;border-top:1px solid var(--border)"></div>
+      <div style="padding:0 0 4px">
+        <textarea class="acc-notes" placeholder="📝 What's wrong with this account? Write your fixed username and password below..."></textarea>
+      </div>
+    </div>
+  `).join('');
+}
+
+function vote(id, choice) {
+  const acc = accounts.find(a => a.id === id);
+  const hBtn = document.getElementById(`hack-btn-${id}`);
+  const pBtn = document.getElementById(`protect-btn-${id}`);
+  const feedback = document.getElementById(`feedback-${id}`);
+  const card = document.getElementById(`acc-card-${id}`);
+
+  // Remove previous selection
+  hBtn.classList.remove('selected');
+  pBtn.classList.remove('selected');
+
+  if (choice === 'hack') hBtn.classList.add('selected');
+  else pBtn.classList.add('selected');
+
+  const correct = choice === acc.verdict;
+
+  if (correct && acc.problems.length === 0) {
+    feedback.style.display = 'block';
+    feedback.style.background = 'rgba(0,229,160,0.08)';
+    feedback.innerHTML = `<strong style="color:var(--protect)">✅ Correct — PROTECT!</strong> This account uses a safe username and a strong password. Nothing obviously identifiable. Good catch!`;
+    card.style.borderColor = 'var(--protect)';
+  } else if (correct && acc.verdict === 'hack') {
+    feedback.style.display = 'block';
+    feedback.style.background = 'rgba(255,60,92,0.08)';
+    feedback.innerHTML = `<strong style="color:var(--hack)">✅ Correct — HACK!</strong> Issues found: <strong>${acc.problems.join(', ')}</strong>. Now write a safer version in the notes below.`;
+    card.style.borderColor = 'var(--hack)';
+  } else {
+    feedback.style.display = 'block';
+    feedback.style.background = 'rgba(255,184,0,0.08)';
+    if (acc.verdict === 'protect') {
+      feedback.innerHTML = `<strong style="color:var(--warn)">⚠️ Not quite — this one is actually PROTECT!</strong> Look more carefully: the username doesn't reveal personal info, and the password is strong. What makes it safe?`;
+    } else {
+      feedback.innerHTML = `<strong style="color:var(--warn)">⚠️ Not quite — this one should be HACK!</strong> Hint: look at the problems with <em>${acc.problems[0]}</em>.`;
+    }
+    card.style.borderColor = 'var(--warn)';
+  }
+
+  // Recount
+  hackCount = 0; protectCount = 0;
+  accounts.forEach(a => {
+    const hb = document.getElementById(`hack-btn-${a.id}`);
+    const pb = document.getElementById(`protect-btn-${a.id}`);
+    if (hb && hb.classList.contains('selected')) hackCount++;
+    if (pb && pb.classList.contains('selected')) protectCount++;
+  });
+  document.getElementById('hack-count').textContent = hackCount;
+  document.getElementById('protect-count').textContent = protectCount;
+}
+
+// ── Password Checker ──
+function checkPassword() {
+  const pw = document.getElementById('pw-input').value;
+  const bar = document.getElementById('strength-bar');
+  const label = document.getElementById('strength-label');
+  const common = ['password','qwerty','123456','abc123','letmein','iloveyou','admin','welcome','monkey','dragon'];
+
+  const hasUpper = /[A-Z]/.test(pw);
+  const hasLower = /[a-z]/.test(pw);
+  const hasNum = /[0-9]/.test(pw);
+  const hasSym = /[^A-Za-z0-9]/.test(pw);
+  const isLong = pw.length >= 12;
+  const noCommon = !common.some(w => pw.toLowerCase().includes(w));
+
+  const setC = (id, met) => {
+    const el = document.getElementById(id);
+    el.className = 'criterion ' + (met ? 'met' : (pw.length > 0 ? 'fail' : ''));
+  };
+  setC('c-len', isLong); setC('c-upper', hasUpper); setC('c-lower', hasLower);
+  setC('c-num', hasNum); setC('c-sym', hasSym); setC('c-noname', noCommon);
+
+  const score = [hasUpper, hasLower, hasNum, hasSym, isLong, noCommon].filter(Boolean).length;
+  const pcts = ['0%','16%','33%','50%','70%','88%','100%'];
+  const colors = ['#ff3c5c','#ff3c5c','#ff6b3c','#ffb800','#90d030','#00e5a0','#00e5a0'];
+  const labels = ['', 'Very Weak 😬','Weak 😟','Okay 😐','Good 👍','Strong 💪','Very Strong 🔒'];
+  bar.style.width = pcts[score];
+  bar.style.background = colors[score];
+  label.textContent = pw.length === 0 ? 'Enter a password above' : labels[score];
+  label.style.color = colors[score];
+}
+
+// ── Username Generator ──
+const prefixes = ['Cosmic','Neon','Crystal','Storm','Pixel','Echo','Shadow','Silver','Turbo','Ember','Arctic','Blaze'];
+const middles = ['Fox','Wolf','Hawk','Otter','Panda','Lynx','Raven','Drake','Nova','Bolt','Comet','Drift'];
+const suffixes = () => Math.floor(Math.random()*900)+100;
+
+function generateUsernames() {
+  const hobby = document.getElementById('hobby-input').value.trim();
+  const out = document.getElementById('username-output');
+  const safety = document.getElementById('u-safety');
+
+  const hobbyWords = hobby ? hobby.replace(/\s+/g,'').replace(/^./,c=>c.toUpperCase()) : '';
+  const suggestions = [];
+
+  for (let i = 0; i < 6; i++) {
+    const p = prefixes[Math.floor(Math.random()*prefixes.length)];
+    const m = middles[Math.floor(Math.random()*middles.length)];
+    const s = suffixes();
+    if (hobbyWords && i < 3) {
+      suggestions.push(`${p}${hobbyWords}${s}`);
+    } else {
+      suggestions.push(`${p}${m}_${s}`);
+    }
+  }
+
+  out.innerHTML = suggestions.map(s => `<span class="u-suggestion" title="Click to copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('${s}')">${s}</span>`).join('');
+  safety.innerHTML = `
+    <span class="danger-badge green">✅ No real name</span>
+    <span class="danger-badge green">✅ No birth year</span>
+    <span class="danger-badge green">✅ No location</span>
+    <span class="danger-badge green">✅ Random numbers added</span>
+  `;
+}
+
+// ── Poster Builder ──
+function updatePoster() {
+  const title = document.getElementById('p-title').value || 'The Digital Safety Code';
+  const team = document.getElementById('p-team').value || 'Your Team Name Here';
+  const uRules = document.getElementById('p-u-rules').value;
+  const pwRules = document.getElementById('p-pw-rules').value;
+  const badU = document.getElementById('p-bad-u').value || 'dangerous_username';
+  const goodU = document.getElementById('p-good-u').value || 'safe_username';
+  const badPw = document.getElementById('p-bad-pw').value || 'weakpassword';
+  const goodPw = document.getElementById('p-good-pw').value || 'Strong Strategy';
+  const tip = document.getElementById('p-tip').value || 'Fill in your top safety tip above...';
+
+  document.getElementById('poster-title-display').textContent = title;
+  document.getElementById('poster-team-display').textContent = '⚡ ' + team;
+
+  const formatRules = (text) => {
+    if (!text.trim()) return '<li>Fill in your rules →</li>';
+    return text.split('\n').filter(l=>l.trim()).map(l=>`<li>${l.replace(/^Rule \d+:\s*/i,'')}</li>`).join('');
+  };
+  document.getElementById('poster-u-rules-display').innerHTML = formatRules(uRules);
+  document.getElementById('poster-pw-rules-display').innerHTML = formatRules(pwRules);
+
+  document.getElementById('pe-bad-u').textContent = badU;
+  document.getElementById('pe-good-u').textContent = goodU;
+  document.getElementById('pe-bad-pw').textContent = badPw;
+  document.getElementById('pe-good-pw').textContent = goodPw;
+  document.getElementById('poster-tip-display').textContent = tip;
+}
+
+// ── Tab Switching ──
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── Init ──
+renderAccounts();
+</script>
+</body>
+</html>
